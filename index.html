@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복지내비</title>
+<meta name="theme-color" content="#1f4fbf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="복지내비">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 동네 행정복지센터 창구 직원이 건네는 친절한 메모 한 장
+   IDEA: 번호표처럼 손에 쥐고 가는 "준비물 쪽지"
+   PICTURE: 쪽지 자체가 그림. 체크 칸, 가족 서명 칸, 갈 곳이 크게
+   COLOUR and TYPE: 공문서 파랑 한 가지, 종이색 바탕, 빠진 것 표시는 주황. Noto Sans KR
+   LAYOUT: 한 줄 세로 흐름, 휴대폰 기준, 큰 버튼 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1ea,#14161c);--paper:light-dark(#fffdf7,#1d2029);--ink:light-dark(#1b1d22,#eceae3);
+--sub:light-dark(#5d6068,#a7aab3);--line:light-dark(#e2ddcf,#30343f);--blue:light-dark(#1f4fbf,#7ea2ff);
+--blueBg:light-dark(#e8eefc,#1c2747);--warn:light-dark(#c2410c,#ff9a5c);--warnBg:light-dark(#fff1e6,#3a2416);
+--ok:light-dark(#2f6f4f,#7fd1a4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 14px}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand span{color:var(--blue)}
+.size{display:flex;gap:6px}
+.size button{min-width:48px;height:44px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.15;margin:8px 0 6px;letter-spacing:-.03em;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 20px}
+.mic{display:flex;align-items:center;gap:16px;width:100%;padding:18px 20px;border:0;border-radius:20px;background:var(--blue);color:#fff;font:800 22px "Noto Sans KR",sans-serif;cursor:pointer;text-align:left}
+.mic svg{flex:none;width:56px;height:56px}
+.mic[data-on="1"]{background:var(--warn)}
+.mic small{display:block;font-weight:400;font-size:15px;opacity:.85}
+.or{display:flex;gap:8px;margin:12px 0 4px}
+.or input{flex:1;height:56px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font:18px "Noto Sans KR",sans-serif;background:var(--paper);color:var(--ink)}
+.or button,.btn{height:56px;padding:0 18px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font:700 18px "Noto Sans KR",sans-serif;cursor:pointer}
+.msg{min-height:26px;color:var(--warn);font-size:16px;margin:4px 2px}
+h2{font-size:20px;margin:22px 0 10px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chip{min-height:74px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font:700 18px/1.3 "Noto Sans KR",sans-serif;text-align:left;cursor:pointer}
+.chip small{display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:3px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px 20px}
+.prog{color:var(--sub);font-size:15px}
+.q{font-size:clamp(26px,7vw,32px);font-weight:800;line-height:1.3;margin:8px 0 22px;letter-spacing:-.02em}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn button{height:84px;border-radius:18px;border:0;font:800 26px "Noto Sans KR",sans-serif;cursor:pointer}
+.yes{background:var(--blue);color:#fff}.no{background:var(--ink);color:var(--bg)}
+.link{background:none;border:0;color:var(--sub);font:16px "Noto Sans KR",sans-serif;text-decoration:underline;cursor:pointer;padding:12px 0;min-height:44px}
+/* 쪽지 */
+.slip{background:var(--paper);border-radius:6px 6px 20px 20px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(0,0,0,.35);padding:0 0 18px;position:relative;overflow:hidden}
+.slip:before{content:"";display:block;height:12px;background:radial-gradient(circle at 10px -4px,var(--bg) 9px,transparent 10px) 0 0/20px 12px repeat-x,var(--blue)}
+.slip .hd{padding:18px 20px 14px;border-bottom:2px dashed var(--line)}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--blue);background:var(--blueBg);border-radius:999px;padding:2px 10px}
+.slip h3{font-size:clamp(26px,7vw,32px);margin:8px 0 4px;line-height:1.2;letter-spacing:-.02em}
+.place{font-size:17px;margin:6px 0 0}
+.place b{color:var(--blue)}
+.place.alert b{color:var(--warn)}
+.sec{padding:14px 20px 4px}
+.sec h4{margin:0 0 8px;font-size:17px;color:var(--sub);font-weight:700}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:19px}
+.list li:last-child{border-bottom:0}
+.box{flex:none;width:30px;height:30px;border:2.5px solid var(--ink);border-radius:8px;margin-top:2px;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.box[aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+.box[aria-pressed="true"]:after{content:"";width:10px;height:16px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-1px,-2px)}
+li.done .tx{text-decoration:line-through;color:var(--sub)}
+.fam{background:var(--warnBg);margin:10px 14px 4px;border-radius:14px;padding:12px 14px}
+.fam h4{color:var(--warn)}
+.skip li{font-size:17px;color:var(--sub)}
+.skip li:before{content:"";flex:none;width:16px;height:3px;background:var(--sub);margin-top:14px;border-radius:2px}
+.tips li{font-size:16px}
+.tips li:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:10px}
+.acts{display:grid;gap:10px;margin-top:16px}
+.acts .btn{width:100%}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.line{background:var(--paper);color:var(--ink);border:2px solid var(--line)}
+.center{margin-top:16px;border:2px solid var(--blue);border-radius:18px;padding:16px 18px;background:var(--blueBg)}
+.center h4{margin:0 0 6px;color:var(--blue)}
+.center pre{white-space:pre-wrap;font:15px/1.6 "Noto Sans KR",sans-serif;margin:0}
+.note{font-size:14px;color:var(--sub);margin-top:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:16px}
+.ai{font-size:15px;color:var(--sub);margin:-6px 0 14px}
+@media (prefers-reduced-motion:no-preference){.slip{animation:up .35s ease-out}@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">복지<span>내비</span></div>
+    <div class="size" aria-label="글씨 크기">
+      <button id="fsd" aria-label="글씨 작게">가-</button>
+      <button id="fsu" aria-label="글씨 크게">가+</button>
+    </div>
+  </header>
+
+  <main>
+  <section id="s-ask">
+    <h1>어떤 민원을 신청하시나요?</h1>
+    <p class="lead">상황을 말씀하시면 필요한 구비서류와 방문 기관을 한 번에 안내해 드립니다.</p>
+    <button class="mic" id="mic" type="button">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="rgba(255,255,255,.18)"/><rect x="21" y="12" width="14" height="22" rx="7" fill="#fff"/><path d="M15 27a13 13 0 0 0 26 0M28 40v6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      <span><span id="micTxt">음성으로 입력</span><small id="micSub">예: "주민등록증을 분실했어요"</small></span>
+    </button>
+    <form class="or" id="form">
+      <input id="q" placeholder="상황을 알려주세요" autocomplete="off" aria-label="상황 입력">
+      <button type="submit">검색</button>
+    </form>
+    <div class="msg" id="msg" role="status"></div>
+    <h2>자주 찾는 민원</h2>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section id="s-q" hidden>
+    <div class="card">
+      <div class="prog" id="prog"></div>
+      <div class="q" id="qtext"></div>
+      <div class="yn">
+        <button class="yes" id="yes" type="button">네</button>
+        <button class="no" id="no" type="button">아니요</button>
+      </div>
+      <button class="link" id="back1" type="button">처음으로</button>
+    </div>
+  </section>
+
+  <section id="s-out" hidden>
+    <p class="ai" id="heard" hidden></p>
+    <article class="slip" id="slip"></article>
+    <div class="acts">
+      <button class="btn blue" id="speak" type="button">음성으로 듣기</button>
+      <button class="btn line" id="copy" type="button">안내문 복사 (문자, 카카오톡 전송용)</button>
+      <button class="btn line" id="pre" type="button">행정복지센터 사전 접수</button>
+      <button class="btn line" id="back2" type="button">다른 민원 찾기</button>
+    </div>
+    <div class="center" id="center" hidden>
+      <h4>행정복지센터 담당자 화면 (시연)</h4>
+      <pre id="centerTxt"></pre>
+    </div>
+  </section>
+
+  <p class="note">이 화면은 2026년 11월 기준 정부24, 행정안전부, 보건복지부, 국민건강보험공단 안내를 바탕으로 만든 시연용입니다. 개인 상황에 따라 추가 서류가 필요할 수 있으니 방문 전 행정복지센터에 확인하시기 바랍니다. 대구 남구청 053-664-2000</p>
+  </main>
+</div>
+
+<script>
+{
+const S = [
+ {id:"idcard", chip:"주민등록증 재발급", title:"주민등록증 재발급", sub:"분실, 훼손, 사진 변경",
+  words:["주민등록증","민증","주민증","신분증","재발급","증명사진","신분증 잃"],
+  place:["가까운 행정복지센터","주소지와 관계없이 전국 어디서나 신청 가능"],
+  qs:[["lost","주민등록증을 분실하셨나요?"],["ic","IC 주민등록증(모바일 신분증 발급 가능)으로 신청하시나요?"]],
+  build:a=>({
+   must:["증명사진 1장 (최근 6개월 이내 촬영, 가로 3.5cm 세로 4.5cm, 탈모 상반신)",
+         a.ic?"수수료 10,000원 (IC 칩이 들어간 증)":"수수료 5,000원 (IC 칩이 없는 증)",
+         ...(a.lost?[]:["기존 주민등록증 (새 주민등록증 수령 시 반납)"])],
+   fam:[],
+   skip:["주민등록등본 등 별도 서류는 필요하지 않습니다"],
+   tips:["재발급 신청은 본인이 직접 해야 하며, 발급된 주민등록증은 같은 세대 가족이 대리 수령할 수 있습니다.",
+         ...(a.lost?["신청 시 발급신청 확인서를 받으면 새 주민등록증이 나올 때까지 신분증으로 사용할 수 있습니다."]:[]),
+         "처리 기간은 약 14일입니다.","정부24에서 온라인으로 신청한 뒤 행정복지센터에서 수령할 수도 있습니다."]})},
+ {id:"move", chip:"전입신고", title:"전입신고", sub:"주소 이전, 확정일자 부여",
+  words:["이사","전입","주소 옮","주소를 옮","확정일자","이사했","집 옮"],
+  place:["새 주소지 관할 행정복지센터","이사한 날부터 14일 이내 신고"],
+  qs:[["head","세대주 본인이 직접 신고하시나요?"],["date","임대차계약서에 확정일자도 받으시나요?"]],
+  build:a=>({
+   must:[a.head?"세대주 신분증":"신고인 신분증",...(a.date?["임대차계약서 원본"]:[])],
+   fam:a.head?[]:["세대주 신분증과 도장 (또는 세대주 서명)"],
+   skip:["주민등록등본은 제출하지 않아도 됩니다"],
+   tips:["14일이 지나면 과태료가 부과될 수 있습니다.","세대주 본인은 정부24에서 온라인으로 신고할 수 있습니다.","전입하는 주소에 다른 세대주가 있으면 해당 세대주의 확인이 필요합니다."]})},
+ {id:"pension", chip:"기초연금", title:"기초연금 신청", sub:"만 65세 이상",
+  words:["기초연금","노령연금","연금 신청","65세","예순다섯","연금"],
+  place:["주소지 관할 행정복지센터","국민연금공단 지사에서도 신청 가능 (지사는 주소지 관계없음)"],
+  qs:[["spouse","배우자가 있으신가요?"],["rent","전세나 월세로 거주하시나요?"],["proxy","가족이 대리 신청하시나요?"]],
+  build:a=>({
+   must:[a.proxy?"신청인 신분증, 대리인 신분증, 위임장":"신분증 (주민등록증, 운전면허증, 여권 중 1개)",
+         "기초연금을 받을 본인 명의 통장 사본",...(a.rent?["임대차계약서"]:[])],
+   fam:a.spouse?["배우자의 금융정보 등 제공 동의서 (배우자 본인 서명 필요, 양식은 행정복지센터에서 미리 수령)"]:[],
+   skip:["신청서와 소득 재산 신고서는 행정복지센터에 비치되어 있습니다"],
+   tips:["만 65세 생일이 있는 달의 한 달 전부터 신청할 수 있습니다.","신청 비용은 없습니다. 대리 신청을 이유로 금품을 요구하는 경우 주의하세요.","복지로 온라인 신청 시 배우자 동의는 문자로 받을 수 있고, 계약서는 추후 제출할 수 있습니다."]})},
+ {id:"basic", chip:"기초생활보장", title:"기초생활보장 급여 신청", sub:"생계급여, 의료급여, 주거급여",
+  words:["생계급여","기초생활","수급","생계비","생활비","돈이 없","의료급여","주거급여","먹고살","수급자","생활이 어려"],
+  place:["주소지 관할 행정복지센터",""],
+  qs:[["fam","함께 사는 가구원이 있나요?"],["rent","전세나 월세로 거주하시나요?"],["med","의료급여도 함께 신청하시나요?"],["work","근로소득 등 소득이 있나요?"]],
+  build:a=>({
+   must:["신분증",...(a.rent?["임대차계약서"]:[]),...(a.work?["급여명세서 등 소득 확인 서류"]:[])],
+   fam:[...(a.fam?["같이 사는 가족 모두의 금융정보 등 제공 동의서 서명 (가구원 각자 본인 서명 필요)"]:[]),
+        ...(a.med?["따로 사는 부모나 자녀(부양의무자)의 금융정보 등 제공 동의서 서명"]:[])],
+   skip:["신청서와 동의서 양식은 행정복지센터에 비치되어 있습니다. 본인 동의서는 방문 시 서명하시면 됩니다",...(a.med?[]:["생계, 주거급여만 신청하는 경우 따로 사는 부모나 자녀(부양의무자)의 동의서는 필요하지 않습니다"])],
+   tips:["결과는 신청일로부터 30일 이내에 결정되며, 조사가 길어지면 60일까지 연장될 수 있습니다.","조사 과정에서 추가 서류를 요청할 수 있습니다."]})},
+ {id:"care", chip:"장기요양등급", title:"장기요양인정 신청", sub:"방문요양, 시설급여 이용",
+  words:["요양","장기요양","요양등급","요양원","방문요양","치매","거동","못 걸","요양보호사","등급"],
+  place:["국민건강보험공단 지사","행정복지센터가 아닌 공단 지사에 신청 (우편, 팩스, 인터넷 신청 가능)"], alert:true,
+  qs:[["age","신청 대상자가 만 65세 이상인가요?"],["proxy","가족이 대리 신청하시나요?"]],
+  build:a=>({
+   must:[a.proxy?"대리인(가족) 신분증":"어르신 신분증",...(a.proxy?["어르신 이름, 주민등록번호, 주소, 연락처 (신청서 기재용)"]:[]),...(a.age?[]:["노인성 질병(치매, 뇌혈관 질환 등)을 확인할 수 있는 진단서 또는 의사소견서"])],
+   fam:[],
+   skip:[...(a.age?["의사소견서는 나중에 제출해도 됩니다 (신청 시 공단에서 발급 의뢰서 발급)"]:[]),"장기요양인정 신청서는 공단에 비치되어 있습니다"],
+   tips:["등급 판정은 신청일로부터 30일 이내에 이루어집니다.","장애인 활동지원을 이용 중이면 장기요양등급과 함께 이용할 수 없으므로 먼저 문의하세요."]})},
+ {id:"disab", chip:"장애인 등록", title:"장애인 등록", sub:"신규 등록, 장애정도 심사",
+  words:["장애","장애인 등록","장애등록","복지카드","장애 진단","장애인"],
+  place:["주소지 관할 행정복지센터",""],
+  qs:[["diag","장애정도 심사용 진단서를 발급받으셨나요?"],["proxy","가족이 대리 신청하시나요?"]],
+  build:a=>({
+   must:["신분증"+(a.proxy?" (장애인 본인과 대리인)":""),"증명사진 2장",
+         ...(a.diag?["장애정도 심사용 진단서","진료기록지와 검사결과지"]:[])],
+   fam:[],
+   skip:a.diag?[]:["진단서가 없으면 행정복지센터에서 진단 의뢰서를 먼저 받으시면 됩니다"],
+   tips:["장애정도 심사용 진단서는 장애 유형에 맞는 전문의에게 발급받아야 합니다.","진료기록과 검사결과지가 부족하면 보완 요청을 받을 수 있으니 빠짐없이 준비하세요."]})},
+ {id:"energy", chip:"에너지바우처", title:"에너지바우처 신청", sub:"냉난방비 지원",
+  words:["에너지바우처","난방비","가스비","전기요금","전기세","연료비","보일러","바우처","난방","가스요금"],
+  place:["주소지 관할 행정복지센터","2026년 신청 기한: 12월 31일"],
+  qs:[["proxy","가족이 대리 신청하시나요?"]],
+  build:a=>({
+   must:[a.proxy?"신청인 신분증과 대리인 신분증":"신분증"],
+   fam:[],
+   skip:["수급자 증명서는 제출하지 않아도 됩니다"],
+   tips:["생계, 의료, 주거, 교육급여 수급 가구 중 노인, 영유아, 장애인 등이 있는 가구가 대상입니다.","긴급복지 동절기 연료비나 연탄쿠폰을 받은 경우 동절기 지원이 중복되지 않을 수 있습니다."]})},
+ {id:"emerg", chip:"긴급복지지원", title:"긴급복지지원", sub:"실직, 질병, 사고 등 위기상황",
+  words:["긴급","갑자기","당장","굶","쫓겨","실직","다쳐","사고","입원","폐업","일자리 잃","잘렸","해고"],
+  place:["주소지 관할 행정복지센터","긴급한 경우 보건복지상담센터 129로 먼저 연락"],
+  qs:[["now","당장 식사나 거처가 해결되지 않을 만큼 긴급하신가요?"]],
+  build:a=>({
+   must:["신분증"],
+   fam:[],
+   skip:["긴급한 경우 먼저 지원한 뒤 서류를 확인합니다"],
+   tips:[...(a.now?["지금 바로 129 또는 남구청 053-664-2000으로 연락하세요. 긴급 지원을 바로 연결해 드립니다."]:[]),"실직일, 사고일 등 위기 상황이 생긴 날짜를 알고 가시면 상담이 빠릅니다."]})}
+];
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)};
+let st={svc:null,i:0,a:{},heard:""};
+
+// 글씨 크기
+let fs=18; try{fs=+localStorage.getItem("fs")||18}catch(_){}
+const setFs=v=>{fs=Math.max(16,Math.min(26,v));document.body.style.zoom=(fs/18).toFixed(2);try{localStorage.setItem("fs",fs)}catch(_){}};
+setFs(fs);
+$("#fsd").onclick=()=>setFs(fs-2);$("#fsu").onclick=()=>setFs(fs+2);
+
+$("#chips").innerHTML=S.map(s=>`<button class="chip" data-id="${s.id}" type="button">${esc(s.chip)}<small>${esc(s.sub)}</small></button>`).join("");
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)start(S.find(s=>s.id===b.dataset.id),"")});
+
+const show=id=>{["s-ask","s-q","s-out"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo(0,0)};
+const norm=t=>t.replace(/\s+/g,"");
+function ruleMatch(t){
+  const raw=t.replace(/\s+/g," "),n=norm(t);
+  const pick=f=>{let best=null,bs=0;S.forEach(s=>{const sc=s.words.filter(f).reduce((x,w)=>x+w.length,0);if(sc>bs){bs=sc;best=s}});return best};
+  return pick(w=>raw.includes(w))||pick(w=>norm(w).length>=3&&n.includes(norm(w)));
+}
+
+async function understand(t){
+  t=t.trim(); if(!t){$("#msg").textContent="상황을 입력하시거나 아래 목록에서 선택해 주세요.";return}
+    const s=ruleMatch(t);
+  if(!s){$("#msg").textContent="해당하는 민원을 찾지 못했습니다. 아래 목록에서 선택하시거나 다르게 입력해 주세요.";say("해당하는 민원을 찾지 못했습니다. 아래 목록에서 선택해 주세요.");return}
+  $("#msg").textContent="";start(s,t);
+}
+$("#form").addEventListener("submit",e=>{e.preventDefault();understand($("#q").value)});
+
+function start(s,heard){st={svc:s,i:0,a:{},heard};if(!s.qs.length)return finish();ask()}
+function ask(){const s=st.svc,q=s.qs[st.i];show("s-q");$("#prog").textContent=`${s.title}  질문 ${st.i+1} / ${s.qs.length}`;$("#qtext").textContent=q[1];say(q[1])}
+function answer(v){st.a[st.svc.qs[st.i][0]]=v;st.i++;st.i<st.svc.qs.length?ask():finish()}
+$("#yes").onclick=()=>answer(true);$("#no").onclick=()=>answer(false);
+$("#back1").onclick=$("#back2").onclick=()=>{stopSay();show("s-ask");$("#center").hidden=true};
+
+function finish(){
+  const s=st.svc,r=s.build(st.a);st.r=r;
+  const li=(arr,cls)=>arr.map((x,i)=>`<li${cls?` class="${cls}"`:""}><button class="box" type="button" aria-pressed="false" aria-label="준비 완료 표시"></button><span class="tx">${esc(x)}</span></li>`).join("");
+  const plain=(arr)=>arr.map(x=>`<li><span>${esc(x)}</span></li>`).join("");
+  $("#slip").innerHTML=`
+   <div class="hd"><span class="tag">구비서류 안내</span><h3>${esc(s.title)}</h3>
+    <p class="place${s.alert?" alert":""}">방문 기관: <b>${esc(s.place[0])}</b>${s.place[1]?`<br>${esc(s.place[1])}`:""}</p></div>
+   <div class="sec"><h4>필수 구비서류 ${r.must.length}가지</h4><ul class="list">${li(r.must)}</ul></div>
+   ${r.fam.length?`<div class="fam sec"><h4>방문 전 가족 서명이 필요한 서류</h4><ul class="list">${li(r.fam)}</ul></div>`:""}
+   ${r.skip.length?`<div class="sec"><h4>제출하지 않아도 되는 서류</h4><ul class="list skip">${plain(r.skip)}</ul></div>`:""}
+   <div class="sec"><h4>참고 사항</h4><ul class="list tips">${plain(r.tips)}</ul></div>`;
+  const h=$("#heard");h.hidden=!st.heard;h.textContent=st.heard?`"${st.heard}" 입력 내용으로 안내합니다.`:"";
+  $("#center").hidden=true;show("s-out");
+  say(`${s.title}. 방문 기관은 ${s.place[0]}입니다. 필수 구비서류는 ${r.must.join(", ")}입니다.${r.fam.length?" 방문 전 가족 서명이 필요한 서류가 있습니다. "+r.fam.join(", "):""}`);
+}
+$("#slip").addEventListener("click",e=>{const b=e.target.closest(".box");if(!b)return;const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.closest("li").classList.toggle("done",on)});
+
+function slipText(){const s=st.svc,r=st.r;return `[${s.title} 구비서류 안내]
+방문 기관: ${s.place[0]}${s.place[1]?" ("+s.place[1]+")":""}
+필수 구비서류
+${r.must.map(x=>"- "+x).join("\n")}${r.fam.length?"\n가족 서명이 필요한 서류\n"+r.fam.map(x=>"- "+x).join("\n"):""}
+제출하지 않아도 되는 서류
+${r.skip.map(x=>"- "+x).join("\n")}`}
+$("#copy").onclick=()=>{const t=slipText();try{navigator.clipboard.writeText(t).then(()=>toast("복사했습니다. 문자나 카카오톡에 붙여 넣으세요")).catch(()=>toast("복사할 수 없습니다. 화면을 캡처해 전송해 주세요"))}catch(_){toast("복사할 수 없습니다. 화면을 캡처해 전송해 주세요")}};
+$("#pre").onclick=()=>{const s=st.svc,r=st.r;const d=new Date();d.setDate(d.getDate()+1);
+  $("#centerTxt").textContent=`사전 접수 내역
+업무: ${s.title}
+방문 예정: ${d.getMonth()+1}월 ${d.getDate()}일
+확인 사항: ${s.qs.map(q=>q[1].replace(/\?$/,"")+" "+(st.a[q[0]]?"예":"아니요")).join(" / ")||"없음"}
+안내한 구비서류: ${r.must.join(", ")}
+가족 서명 필요: ${r.fam.length?r.fam.length+"건":"없음"}
+담당자 확인: 신청 서식 준비, 행정정보 공동이용 서류 사전 조회`;
+  $("#center").hidden=false;$("#center").scrollIntoView({behavior:"smooth",block:"start"})};
+
+// 소리
+let soundOk=false;
+function say(t){if(!soundOk)return;stopSay();
+  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=.9;speechSynthesis.speak(u)}}
+function stopSay(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}}
+$("#speak").onclick=()=>{soundOk=true;const s=st.svc,r=st.r;say(`${s.title}. 방문 기관은 ${s.place[0]}. 필수 구비서류. ${r.must.join(". ")}.${r.fam.length?" 가족 서명이 필요한 서류. "+r.fam.join(". "):""}`)};
+document.addEventListener("click",e=>{if(e.target.closest(".chip,.mic,.yn button"))soundOk=true},true);
+
+// 말하기
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listening=false,rec=null;
+const setMic=on=>{listening=on;$("#mic").dataset.on=on?"1":"0";$("#micTxt").textContent=on?"입력 마치기":"음성으로 입력";$("#micSub").textContent=on?"듣고 있습니다. 말씀해 주세요":'예: "주민등록증을 분실했어요"'};
+$("#mic").onclick=()=>{
+  stopSay();
+  if(SR){if(listening&&rec){rec.stop();return}
+    rec=new SR();rec.lang="ko-KR";rec.interimResults=true;$("#q").value="";
+    rec.onstart=()=>setMic(true);
+    rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;$("#q").value=t};
+    rec.onerror=()=>{setMic(false);$("#msg").textContent="이 환경에서는 음성 입력을 사용할 수 없습니다. 직접 입력하시거나 아래 목록에서 선택해 주세요."};
+    rec.onend=()=>{if(listening){setMic(false);understand($("#q").value)}};
+    try{rec.start()}catch(_){$("#msg").textContent="이 환경에서는 음성 입력을 사용할 수 없습니다. 직접 입력하시거나 아래 목록에서 선택해 주세요."}
+    return}
+  $("#msg").textContent="이 환경에서는 음성 입력을 사용할 수 없습니다. 직접 입력하시거나 아래 목록에서 선택해 주세요.";$("#q").focus();
+};
+}
+</script>
+</body>
+</html>
